@@ -19,6 +19,8 @@ interface BrandProfile {
   industry: string;
   businessName: string;
   campaignDescription?: string;
+  referenceImages?: string[];
+  oneLiner?: string;
 }
 
 const Index = () => {
@@ -81,9 +83,9 @@ const Index = () => {
     setBrandProfile(null);
   };
 
-  const handleGenerateCampaigns = (campaignDescription: string) => {
-    console.log('Generating campaigns with:', campaignDescription);
-    setBrandProfile(prev => prev ? { ...prev, campaignDescription } : null);
+  const handleGenerateCampaigns = (updatedProfile: BrandProfile, campaignDescription: string) => {
+    console.log('Generating campaigns with:', { campaignDescription, updatedProfile });
+    setBrandProfile({ ...updatedProfile, campaignDescription });
     setCurrentScreen("campaigns");
   };
 

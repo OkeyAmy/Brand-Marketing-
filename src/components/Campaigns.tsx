@@ -15,6 +15,8 @@ interface BrandProfile {
   brandVoice: string[];
   industry: string;
   businessName: string;
+  referenceImages?: string[];
+  oneLiner?: string;
 }
 
 interface Campaign {

@@ -43,25 +43,32 @@ serve(async (req) => {
     // Generate all 4 campaigns in parallel
     const campaigns = await Promise.all(
       approaches.map(async (approach, index) => {
-        const colorPalette = brandProfile.colors.slice(0, 3).join(', ');
+        const colorPalette = brandProfile.colors.join(', ');
+        const primaryPalette = brandProfile.colors.slice(0, 3).join(', ');
         const voiceTraits = brandProfile.brandVoice.join(', ');
+        const headingFont = brandProfile.fonts?.heading || 'Inter';
+        const bodyFont = brandProfile.fonts?.body || 'Inter';
         
         const prompt = `Create a professional marketing campaign visual with ${approach.style}.
 
 Brand: ${brandProfile.businessName}
 Industry: ${brandProfile.industry}
-Brand Voice: ${voiceTraits}
-Color Palette: ${colorPalette}
+Brand Voice (MUST use this tone): ${voiceTraits}
+Color Palette (MUST use ONLY these exact values): ${colorPalette}
+Typography (MUST use ONLY these fonts): Heading: ${headingFont}; Body: ${bodyFont}
 ${campaignDescription ? `Campaign Focus: ${campaignDescription}` : 'General brand awareness campaign'}
 
-Design Requirements:
-- Use the brand colors: ${colorPalette}
+STRICT DESIGN REQUIREMENTS (must follow exactly):
+- Use ONLY the brand colors listed: ${colorPalette}. Do not introduce other colors.
+- Prefer primary colors: ${primaryPalette} for key elements; use others sparingly for accents.
+- Use EXACT fonts: Heading must be ${headingFont}; Body text must be ${bodyFont}. Do not substitute.
 - ${approach.style}
-- Include abstract brand elements or product mockup
-- Marketing campaign style
-- High quality, professional finish
-- 16:9 aspect ratio suitable for social media
-- Modern and eye-catching`;
+- Include abstract brand elements or product mockup as appropriate.
+- Marketing campaign style, suitable for social media ads.
+- High quality, professional finish.
+- 16:9 aspect ratio.
+- Modern and eye-catching.
+- Ensure text, logo areas, and key visuals harmonize with the specified palette and fonts.`;
 
         console.log(`Generating campaign ${index + 1}: ${approach.name}`);
 
