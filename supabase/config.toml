@@ -1,0 +1,4 @@
+project_id = "mdtzkgvolvsarbbclvgs"
+
+[functions.analyze-brand]
+verify_jwt = false

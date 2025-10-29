@@ -3,11 +3,28 @@ import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import BrandDNA from "@/components/BrandDNA";
+
+interface BrandProfile {
+  url: string;
+  colors: string[];
+  fonts: {
+    heading: string;
+    body: string;
+  };
+  brandVoice: string[];
+  industry: string;
+  businessName: string;
+}
 
 const Index = () => {
   const [url, setUrl] = useState("");
   const [isValidUrl, setIsValidUrl] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [currentScreen, setCurrentScreen] = useState<"input" | "brandDNA" | "campaigns">("input");
+  const [brandProfile, setBrandProfile] = useState<BrandProfile | null>(null);
 
   const validateUrl = (value: string) => {
     try {
@@ -27,14 +44,46 @@ const Index = () => {
     validateUrl(value);
   };
 
-  const handleContinue = () => {
-    if (isValidUrl) {
-      setIsLoading(true);
-      // TODO: Implement brand analysis
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 2000);
+  const handleContinue = async () => {
+    if (!isValidUrl) return;
+
+    setIsLoading(true);
+    
+    try {
+      // Call the edge function to analyze the brand
+      const { data, error } = await supabase.functions.invoke('analyze-brand', {
+        body: { url }
+      });
+
+      if (error) {
+        console.error('Error analyzing brand:', error);
+        toast.error('Failed to analyze brand. Please try again.');
+        return;
+      }
+
+      console.log('Brand analysis result:', data);
+      setBrandProfile(data);
+      setCurrentScreen("brandDNA");
+      toast.success('Brand analyzed successfully!');
+
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('An error occurred. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
+  };
+
+  const handleBackToInput = () => {
+    setCurrentScreen("input");
+    setBrandProfile(null);
+  };
+
+  const handleGenerateCampaigns = (campaignDescription: string) => {
+    console.log('Generating campaigns with:', campaignDescription);
+    toast.success('Campaign generation starting...');
+    // TODO: Implement campaign generation
+    setCurrentScreen("campaigns");
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -43,6 +92,31 @@ const Index = () => {
     }
   };
 
+  // Show Brand DNA screen if we have a brand profile
+  if (currentScreen === "brandDNA" && brandProfile) {
+    return (
+      <BrandDNA
+        brandProfile={brandProfile}
+        onBack={handleBackToInput}
+        onGenerate={handleGenerateCampaigns}
+      />
+    );
+  }
+
+  // Show campaigns screen
+  if (currentScreen === "campaigns") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center space-y-4">
+          <h1 className="text-4xl font-bold text-text-primary">Campaign Generation</h1>
+          <p className="text-text-secondary">This screen will show the generated campaigns</p>
+          <Button onClick={handleBackToInput}>Start Over</Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Default: Show URL input screen
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6 bg-background">
       <motion.div
