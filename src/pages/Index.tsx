@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import BrandDNA from "@/components/BrandDNA";
+import Campaigns from "@/components/Campaigns";
 
 interface BrandProfile {
   url: string;
@@ -17,6 +18,7 @@ interface BrandProfile {
   brandVoice: string[];
   industry: string;
   businessName: string;
+  campaignDescription?: string;
 }
 
 const Index = () => {
@@ -81,8 +83,7 @@ const Index = () => {
 
   const handleGenerateCampaigns = (campaignDescription: string) => {
     console.log('Generating campaigns with:', campaignDescription);
-    toast.success('Campaign generation starting...');
-    // TODO: Implement campaign generation
+    setBrandProfile(prev => prev ? { ...prev, campaignDescription } : null);
     setCurrentScreen("campaigns");
   };
 
@@ -104,15 +105,13 @@ const Index = () => {
   }
 
   // Show campaigns screen
-  if (currentScreen === "campaigns") {
+  if (currentScreen === "campaigns" && brandProfile) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center space-y-4">
-          <h1 className="text-4xl font-bold text-text-primary">Campaign Generation</h1>
-          <p className="text-text-secondary">This screen will show the generated campaigns</p>
-          <Button onClick={handleBackToInput}>Start Over</Button>
-        </div>
-      </div>
+      <Campaigns
+        brandProfile={brandProfile}
+        campaignDescription={brandProfile.campaignDescription || ""}
+        onBack={() => setCurrentScreen("brandDNA")}
+      />
     );
   }
 
