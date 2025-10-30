@@ -93,29 +93,22 @@ const Campaigns = ({ brandProfile, campaignDescription, onBack }: CampaignsProps
   };
 
   return (
-    <div className="min-h-screen bg-background px-6 py-8">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-background px-8 py-10">
+      <div className="max-w-[1600px] mx-auto">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          className="mb-12"
         >
           <Button
             variant="ghost"
             onClick={onBack}
-            className="text-text-secondary hover:text-text-primary mb-4"
+            className="text-text-secondary hover:text-text-primary -ml-2 mb-8"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Brand DNA
           </Button>
-          
-          <h1 className="text-4xl font-bold text-text-primary mb-2">
-            Your Campaign Variations
-          </h1>
-          <p className="text-text-secondary">
-            {brandProfile.businessName} • {campaignDescription || 'General brand awareness'}
-          </p>
         </motion.div>
 
         {/* Loading State */}
@@ -123,26 +116,26 @@ const Campaigns = ({ brandProfile, campaignDescription, onBack }: CampaignsProps
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="space-y-6"
+            className="space-y-12"
           >
-            <div className="bg-surface border border-border rounded-xl p-8">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                  <Sparkles className="w-5 h-5 text-primary animate-pulse" />
+            <div className="bg-surface border border-border rounded-3xl p-12">
+              <div className="flex items-center gap-4 mb-8">
+                <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center">
+                  <Sparkles className="w-8 h-8 text-primary animate-pulse" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-text-primary">
+                  <h3 className="text-2xl font-bold text-text-primary">
                     Generating your campaigns...
                   </h3>
-                  <p className="text-sm text-text-secondary">
+                  <p className="text-lg text-text-secondary">
                     Creating 4 unique variations using AI
                   </p>
                 </div>
               </div>
 
               {/* Progress Bar */}
-              <div className="space-y-2">
-                <div className="w-full h-2 bg-surface-dark rounded-full overflow-hidden">
+              <div className="space-y-3">
+                <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
                   <motion.div
                     className="h-full bg-primary"
                     initial={{ width: 0 }}
@@ -150,7 +143,7 @@ const Campaigns = ({ brandProfile, campaignDescription, onBack }: CampaignsProps
                     transition={{ duration: 0.5 }}
                   />
                 </div>
-                <p className="text-xs text-text-tertiary text-center">
+                <p className="text-sm text-text-tertiary text-center">
                   {progress < 30 && "Analyzing brand identity..."}
                   {progress >= 30 && progress < 60 && "Generating creative concepts..."}
                   {progress >= 60 && progress < 90 && "Rendering campaign visuals..."}
@@ -159,60 +152,69 @@ const Campaigns = ({ brandProfile, campaignDescription, onBack }: CampaignsProps
               </div>
             </div>
 
-            {/* Loading Skeleton */}
-            <div className="grid md:grid-cols-2 gap-6">
+            {/* Loading Skeleton Grid */}
+            <div className="grid grid-cols-4 gap-8">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="bg-surface border border-border rounded-xl p-4 space-y-4">
-                  <div className="aspect-video bg-surface-dark rounded-lg animate-pulse" />
-                  <div className="h-6 bg-surface-dark rounded animate-pulse w-1/2" />
-                  <div className="h-4 bg-surface-dark rounded animate-pulse w-3/4" />
+                <div key={i} className="space-y-4">
+                  <div className="aspect-[3/4] bg-surface rounded-3xl animate-pulse border border-border" />
+                  <div className="h-6 bg-surface rounded-lg animate-pulse w-3/4" />
                 </div>
               ))}
             </div>
           </motion.div>
         )}
 
-        {/* Results */}
+        {/* Results Grid */}
         {!isLoading && campaigns.length > 0 && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="grid md:grid-cols-2 gap-6"
+            className="space-y-12"
           >
-            {campaigns.map((campaign, index) => (
-              <motion.div
-                key={campaign.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-surface border border-border rounded-xl overflow-hidden group hover:shadow-lg transition-shadow"
-              >
-                <div className="aspect-video overflow-hidden bg-surface-dark">
-                  <img
-                    src={campaign.imageUrl}
-                    alt={campaign.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-                <div className="p-4 space-y-3">
-                  <div>
-                    <h3 className="text-lg font-semibold text-text-primary">
-                      {campaign.name}
-                    </h3>
-                    <p className="text-sm text-text-secondary">
-                      {campaign.description}
-                    </p>
+            {/* Campaign Description */}
+            <div className="bg-surface border border-border rounded-3xl p-8">
+              <p className="text-xl text-text-secondary">
+                {campaignDescription || "General brand awareness campaign"}
+              </p>
+            </div>
+
+            {/* Campaigns Grid */}
+            <div className="grid grid-cols-4 gap-8">
+              {campaigns.map((campaign, index) => (
+                <motion.div
+                  key={campaign.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                  className="group cursor-pointer"
+                >
+                  <div className="relative mb-6">
+                    <div className="aspect-[3/4] overflow-hidden rounded-3xl bg-surface border border-border shadow-lg group-hover:shadow-2xl transition-all duration-300">
+                      <img
+                        src={campaign.imageUrl}
+                        alt={campaign.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                    
+                    {/* Hover Overlay */}
+                    <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-3xl flex items-center justify-center">
+                      <Button
+                        onClick={() => handleDownload(campaign)}
+                        className="bg-primary hover:bg-primary-hover text-primary-foreground h-14 px-8 text-lg rounded-2xl shadow-xl"
+                      >
+                        <Download className="w-5 h-5 mr-2" />
+                        Download
+                      </Button>
+                    </div>
                   </div>
-                  <Button
-                    onClick={() => handleDownload(campaign)}
-                    className="w-full bg-primary hover:bg-primary-hover text-primary-foreground"
-                  >
-                    <Download className="w-4 h-4 mr-2" />
-                    Download
-                  </Button>
-                </div>
-              </motion.div>
-            ))}
+                  
+                  <h3 className="text-lg font-semibold text-text-primary text-center">
+                    {campaign.name}
+                  </h3>
+                </motion.div>
+              ))}
+            </div>
           </motion.div>
         )}
       </div>

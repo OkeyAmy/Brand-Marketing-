@@ -121,39 +121,32 @@ const Index = () => {
 
   // Default: Show URL input screen
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-6 bg-background">
+    <div className="min-h-screen flex flex-col items-center justify-center px-6 py-16 bg-background">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-2xl text-center space-y-8"
+        transition={{ duration: 0.6 }}
+        className="w-full max-w-3xl space-y-12"
       >
         {/* Header */}
-        <div className="space-y-4">
+        <div className="text-center space-y-6">
           <motion.h1
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.6 }}
-            className="text-5xl md:text-6xl font-bold tracking-tight text-text-primary"
+            className="text-6xl font-serif italic text-text-primary"
+            style={{ fontFamily: 'Georgia, serif' }}
           >
-            Generate On-Brand Marketing Content
+            Add Business URL
           </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.6 }}
-            className="text-lg text-text-secondary max-w-xl mx-auto"
-          >
-            We'll analyze your brand and create campaign-ready visuals in minutes
-          </motion.p>
         </div>
 
-        {/* URL Input */}
+        {/* URL Input Card */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
-          className="space-y-4"
+          transition={{ delay: 0.2, duration: 0.6 }}
+          className="space-y-8"
         >
           <div className="relative">
             <Input
@@ -162,17 +155,17 @@ const Index = () => {
               value={url}
               onChange={handleUrlChange}
               onKeyPress={handleKeyPress}
-              className="h-16 px-6 text-lg bg-surface border-border text-text-primary placeholder:text-text-tertiary focus-visible:ring-primary rounded-xl transition-all"
+              className="h-20 px-8 text-xl bg-surface border-2 border-border text-text-primary placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary rounded-2xl transition-all"
             />
             {isValidUrl && (
               <motion.div
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.2 }}
-                className="absolute right-4 top-1/2 -translate-y-1/2"
+                className="absolute right-6 top-1/2 -translate-y-1/2"
               >
-                <div className="w-8 h-8 rounded-full bg-success flex items-center justify-center">
-                  <Check className="w-5 h-5 text-white" />
+                <div className="w-10 h-10 rounded-full bg-success flex items-center justify-center">
+                  <Check className="w-6 h-6 text-white" />
                 </div>
               </motion.div>
             )}
@@ -182,59 +175,21 @@ const Index = () => {
           <Button
             onClick={handleContinue}
             disabled={!isValidUrl || isLoading}
-            className="w-full h-14 text-lg font-medium bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl transition-all duration-200 hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 group"
+            className="w-full h-20 text-xl font-semibold bg-primary hover:bg-primary-hover text-primary-foreground rounded-2xl transition-all duration-300 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoading ? (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="flex items-center gap-2"
+                className="flex items-center gap-3"
               >
-                <div className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
-                Analyzing brand...
+                <div className="w-6 h-6 border-3 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                <span>Analyzing brand...</span>
               </motion.div>
             ) : (
-              <span className="flex items-center justify-center gap-2">
-                Continue
-                <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-              </span>
+              <span>Continue</span>
             )}
           </Button>
-
-          {/* Desktop Notice */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5, duration: 0.6 }}
-            className="text-sm text-text-tertiary"
-          >
-            Desktop only - for best results
-          </motion.p>
-        </motion.div>
-
-        {/* Feature Hints */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.6 }}
-          className="grid grid-cols-3 gap-6 pt-12"
-        >
-          {[
-            { label: "Instant brand analysis", icon: "🎨" },
-            { label: "4 creative variations", icon: "✨" },
-            { label: "Ready to download", icon: "⚡" },
-          ].map((feature, index) => (
-            <motion.div
-              key={feature.label}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7 + index * 0.1, duration: 0.6 }}
-              className="space-y-2"
-            >
-              <div className="text-3xl">{feature.icon}</div>
-              <p className="text-sm text-text-secondary">{feature.label}</p>
-            </motion.div>
-          ))}
         </motion.div>
       </motion.div>
     </div>
