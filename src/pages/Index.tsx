@@ -83,10 +83,12 @@ const Index = () => {
     setBrandProfile(null);
   };
 
-  const handleGenerateCampaigns = (updatedProfile: BrandProfile, campaignDescription: string) => {
-    console.log('Generating campaigns with:', { campaignDescription, updatedProfile });
-    setBrandProfile({ ...updatedProfile, campaignDescription });
-    setCurrentScreen("campaigns");
+  const handleGenerateCampaigns = (campaignDescription: string) => {
+    console.log('Generating campaigns with:', { campaignDescription });
+    if (brandProfile) {
+      setBrandProfile({ ...brandProfile, campaignDescription });
+      setCurrentScreen("campaigns");
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
