@@ -19,9 +19,9 @@ serve(async (req) => {
       throw new Error('URL is required');
     }
 
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    if (!LOVABLE_API_KEY) {
-      throw new Error('LOVABLE_API_KEY not configured');
+    const GOOGLE_AI_API_KEY = Deno.env.get('GOOGLE_AI_API_KEY');
+    if (!GOOGLE_AI_API_KEY) {
+      throw new Error('GOOGLE_AI_API_KEY not configured');
     }
 
     // Fetch the website content
@@ -35,22 +35,17 @@ serve(async (req) => {
 
     // Use Gemini AI to analyze the brand
     console.log('Calling Gemini AI for brand analysis...');
-    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const aiResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GOOGLE_AI_API_KEY}`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
-        messages: [
-          {
-            role: 'system',
-            content: 'You are a brand analyst. Analyze websites and extract brand identity including colors, fonts, voice, and industry.'
-          },
-          {
-            role: 'user',
-            content: `Analyze this website and extract brand information. Return ONLY a JSON object with this exact structure (no other text):
+        contents: [{
+          parts: [{
+            text: `You are a brand analyst. Analyze websites and extract brand identity including colors, fonts, voice, and industry.
+
+Analyze this website and extract brand information. Return ONLY a JSON object with this exact structure (no other text):
 {
   "colors": ["#HEX1", "#HEX2", "#HEX3", "#HEX4", "#HEX5"],
   "fonts": {
@@ -64,9 +59,12 @@ serve(async (req) => {
 
 Website URL: ${url}
 HTML snippet: ${html.substring(0, 2000)}`
-          }
-        ],
-        temperature: 0.7,
+          }]
+        }],
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 2048,
+        }
       }),
     });
 
@@ -79,7 +77,7 @@ HTML snippet: ${html.substring(0, 2000)}`
     const aiData = await aiResponse.json();
     console.log('AI response received');
 
-    const content = aiData.choices?.[0]?.message?.content;
+    const content = aiData.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!content) {
       throw new Error('No content in AI response');
     }

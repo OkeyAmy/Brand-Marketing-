@@ -12,10 +12,10 @@ serve(async (req) => {
 
   try {
     const { brandProfile, campaignDescription } = await req.json();
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    const GOOGLE_AI_API_KEY = Deno.env.get("GOOGLE_AI_API_KEY");
 
-    if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY is not configured");
+    if (!GOOGLE_AI_API_KEY) {
+      throw new Error("GOOGLE_AI_API_KEY is not configured");
     }
 
     console.log('Generating campaigns for:', brandProfile.businessName);
@@ -72,21 +72,21 @@ STRICT DESIGN REQUIREMENTS (must follow exactly):
 
         console.log(`Generating campaign ${index + 1}: ${approach.name}`);
 
-        const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GOOGLE_AI_API_KEY}`, {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${LOVABLE_API_KEY}`,
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            model: "google/gemini-2.5-flash-image-preview",
-            messages: [
-              {
-                role: "user",
-                content: prompt
-              }
-            ],
-            modalities: ["image", "text"]
+            contents: [{
+              parts: [{
+                text: prompt
+              }]
+            }],
+            generationConfig: {
+              temperature: 0.9,
+              responseMimeType: "image/png"
+            }
           })
         });
 
@@ -94,16 +94,20 @@ STRICT DESIGN REQUIREMENTS (must follow exactly):
           if (response.status === 429) {
             throw new Error("Rate limit exceeded. Please try again later.");
           }
-          if (response.status === 402) {
-            throw new Error("Payment required. Please add credits to your Lovable AI workspace.");
-          }
           const errorText = await response.text();
-          console.error(`AI gateway error for campaign ${index + 1}:`, response.status, errorText);
+          console.error(`Gemini API error for campaign ${index + 1}:`, response.status, errorText);
           throw new Error(`Failed to generate campaign ${index + 1}`);
         }
 
         const data = await response.json();
-        const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+        const inlineData = data.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        
+        if (!inlineData?.data) {
+          throw new Error(`No image generated for campaign ${index + 1}`);
+        }
+
+        // Convert base64 to data URL
+        const imageUrl = `data:${inlineData.mimeType};base64,${inlineData.data}`;
 
         if (!imageUrl) {
           throw new Error(`No image generated for campaign ${index + 1}`);
